@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>Treasury Bond Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #f0f2f5;
+            color: #1a1a2e;
+            padding: 12px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            padding: 20px 16px;
+        }
+        @media (min-width: 640px) {
+            .container {
+                padding: 28px 32px;
+            }
+            body {
+                padding: 20px;
+            }
+        }
+        h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0b2b4a;
+            border-left: 6px solid #1e6f9f;
+            padding-left: 14px;
+            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+        @media (min-width: 640px) {
+            h1 {
+                font-size: 28px;
+                padding-left: 18px;
+                margin-bottom: 4px;
+            }
+        }
+        .subtitle {
+            color: #4a5b6e;
+            font-size: 13px;
+            padding-left: 20px;
+            margin-bottom: 20px;
+        }
+        @media (min-width: 640px) {
+            .subtitle {
+                font-size: 15px;
+                padding-left: 24px;
+                margin-bottom: 28px;
+            }
+        }
+        .calculator-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        @media (min-width: 860px) {
+            .calculator-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 30px;
+            }
+        }
+        .panel {
+            background: #f8faff;
+            border-radius: 12px;
+            padding: 16px 16px 20px;
+            border: 1px solid #e2e8f0;
+        }
+        @media (min-width: 640px) {
+            .panel {
+                padding: 20px 24px 24px;
+            }
+        }
+        .panel h2 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e3a5f;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        @media (min-width: 640px) {
+            .panel h2 {
+                font-size: 18px;
+                margin-bottom: 18px;
+            }
+        }
+        .panel h2 i {
+            color: #1e6f9f;
+        }
+        .form-group {
+            margin-bottom: 14px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            font-size: 13px;
+            color: #2d4059;
+            margin-bottom: 4px;
+        }
+        @media (min-width: 640px) {
+            .form-group label {
+                font-size: 14px;
+                margin-bottom: 5px;
+            }
+        }
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccd7e6;
+            border-radius: 8px;
+            font-size: 15px;
+            background: white;
+            transition: 0.2s;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .form-group select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234a5b6e' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+        }
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #1e6f9f;
+            box-shadow: 0 0 0 3px rgba(30,111,159,0.15);
+        }
+        .bond-detail {
+            background: white;
+            border-radius: 10px;
+            padding: 14px;
+            margin-top: 10px;
+            border: 1px solid #dde5ef;
+        }
+        @media (min-width: 640px) {
+            .bond-detail {
+                padding: 16px;
+                margin-top: 12px;
+            }
+        }
+        .bond-detail .label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #5d738b;
+        }
+        @media (min-width: 640px) {
+            .bond-detail .label {
+                font-size: 12px;
+            }
+        }
+        .settlement-info {
+            background: #e8f0fe;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #1a4c72;
+            margin-top: 8px;
+        }
+        @media (min-width: 640px) {
+            .settlement-info {
+                font-size: 14px;
+                padding: 10px 14px;
+            }
+        }
+        .bond-item {
+            background: #f8faff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            transition: 0.2s;
+        }
+        .bond-item:last-child {
+            margin-bottom: 0;
+        }
+        .bond-item .bond-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .bond-item .tenor-tag {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #1a4c72;
+            margin-right: 6px;
+            white-space: nowrap;
+        }
+        @media (min-width: 640px) {
+            .bond-item .tenor-tag {
+                font-size: 12px;
+                padding: 2px 12px;
+            }
+        }
+        .bond-item .bond-name {
+            font-weight: 600;
+            color: #0b2b4a;
+            font-size: 13px;
+            word-break: break-word;
+            flex: 1;
+        }
+        @media (min-width: 640px) {
+            .bond-item .bond-name {
+                font-size: 14px;
+            }
+        }
+        .bond-item .bond-meta {
+            font-size: 12px;
+            color: #4a5b6e;
+            margin-top: 4px;
+        }
+        @media (min-width: 640px) {
+            .bond-item .bond-meta {
+                font-size: 13px;
+            }
+        }
+        .bond-item .bond-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        .bond-item .btn-calc {
+            background: #1a5a82;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: 0.2s;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .bond-item .btn-calc:active {
+            transform: scale(0.97);
+        }
+        .bond-item .btn-calc:hover {
+            background: #0e4161;
+        }
+        .bond-item .bond-result {
+            margin-top: 8px;
+            background: #f1f6fd;
+            border-radius: 6px;
+            padding: 8px 12px;
+            display: none;
+            border: 1px solid #d6e3f2;
+            font-size: 13px;
+        }
+        @media (min-width: 640px) {
+            .bond-item .bond-result {
+                font-size: 14px;
+                padding: 10px 14px;
+            }
+        }
+        .bond-item .bond-result.show {
+            display: block;
+        }
+        .bond-item .bond-result .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 2px 0;
+        }
+        .bond-item .bond-result .result-row .label {
+            color: #3d5f7f;
+            font-weight: 500;
+        }
+        .bond-item .bond-result .result-row .value {
+            font-weight: 700;
+            color: #0b2b4a;
+        }
+        .badge-new {
+            background: #c5e0d9;
+            color: #0d4a3f;
+            padding: 1px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            display: inline-block;
+            white-space: nowrap;
+        }
+        @media (min-width: 640px) {
+            .badge-new {
+                padding: 1px 12px;
+                font-size: 11px;
+            }
+        }
+        .badge-reopen {
+            background: #f5eed4;
+            color: #7a6216;
+            padding: 1px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            display: inline-block;
+            white-space: nowrap;
+        }
+        @media (min-width: 640px) {
+            .badge-reopen {
+                padding: 1px 12px;
+                font-size: 11px;
+            }
+        }
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 14px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            -webkit-overflow-scrolling: touch;
+        }
+        @media (min-width: 640px) {
+            .table-wrap {
+                margin-top: 22px;
+            }
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+            min-width: 500px;
+        }
+        @media (min-width: 480px) {
+            table {
+                font-size: 12px;
+                min-width: 550px;
+            }
+        }
+        @media (min-width: 640px) {
+            table {
+                font-size: 13px;
+                min-width: 700px;
+            }
+        }
+        th {
+            background: #e9eff6;
+            color: #1a3b5a;
+            font-weight: 600;
+            padding: 8px 6px;
+            text-align: left;
+            border-bottom: 2px solid #c8d6e8;
+            white-space: nowrap;
+        }
+        @media (min-width: 640px) {
+            th {
+                padding: 12px 10px;
+            }
+        }
+        td {
+            padding: 6px 6px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: middle;
+            word-break: break-word;
+        }
+        @media (min-width: 640px) {
+            td {
+                padding: 10px 10px;
+            }
+        }
+        tr:hover td {
+            background: #f5f9ff;
+        }
+        .highlight-row td {
+            background: #f0f7ff;
+        }
+        .bond-cell {
+            font-weight: 500;
+            color: #0d3353;
+            font-size: 10px;
+        }
+        @media (min-width: 480px) {
+            .bond-cell {
+                font-size: 11px;
+            }
+        }
+        @media (min-width: 640px) {
+            .bond-cell {
+                font-size: 13px;
+            }
+        }
+        .auction-date-col {
+            font-weight: 600;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+        @media (min-width: 640px) {
+            .auction-date-col {
+                font-size: 13px;
+            }
+        }
+        .tenor-badge {
+            display: inline-block;
+            background: #d0e2f2;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #1a4c72;
+            margin: 2px 2px;
+        }
+        @media (min-width: 640px) {
+            .tenor-badge {
+                padding: 2px 12px;
+                font-size: 12px;
+                margin: 0 2px;
+            }
+        }
+        .schedule-legend {
+            margin-top: 10px;
+            font-size: 11px;
+            color: #4f6a82;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        @media (min-width: 640px) {
+            .schedule-legend {
+                margin-top: 12px;
+                font-size: 13px;
+                gap: 12px;
+            }
+        }
+        .schedule-legend span {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .legend-dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 4px;
+        }
+        .tenor-header {
+            font-size: 11px;
+        }
+        @media (min-width: 640px) {
+            .tenor-header {
+                font-size: 13px;
+            }
+        }
+        .footer-note {
+            margin-top: 18px;
+            font-size: 12px;
+            color: #4f6a82;
+            border-top: 1px solid #dde5ef;
+            padding-top: 14px;
+            text-align: center;
+            line-height: 1.5;
+        }
+        @media (min-width: 640px) {
+            .footer-note {
+                margin-top: 22px;
+                font-size: 13px;
+                padding-top: 18px;
+            }
+        }
+        @media (max-width: 400px) {
+            .bond-item .bond-name {
+                font-size: 12px;
+            }
+            .bond-item .btn-calc {
+                font-size: 11px;
+                padding: 5px 10px;
+            }
+            .panel {
+                padding: 12px 12px 16px;
+            }
+            .container {
+                padding: 12px 10px;
+            }
+        }
+        .no-bonds-msg {
+            color: #7a8a9e;
+            font-size: 14px;
+            text-align: center;
+            padding: 20px 0;
+        }
+        @media (min-width: 640px) {
+            .no-bonds-msg {
+                font-size: 15px;
+                padding: 30px 0;
+            }
+        }
+        .count-badge {
+            background: #1a5a82;
+            color: white;
+            border-radius: 20px;
+            padding: 1px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        @media (min-width: 640px) {
+            .count-badge {
+                font-size: 13px;
+                padding: 2px 12px;
+            }
+        }
+
+        /* Compound Interest Calculator Styles */
+        .compound-calculator {
+            margin-top: 30px;
+            border-top: 2px solid #e2e8f0;
+            padding-top: 24px;
+        }
+        .compound-calculator h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0b2b4a;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        @media (min-width: 640px) {
+            .compound-calculator h2 {
+                font-size: 24px;
+            }
+        }
+        .compound-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 640px) {
+            .compound-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .compound-inputs {
+            background: #f8faff;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+        }
+        .compound-inputs .form-group {
+            margin-bottom: 16px;
+        }
+        .compound-inputs .form-group label {
+            font-weight: 600;
+            color: #1a3b5a;
+        }
+        .compound-inputs .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccd7e6;
+            border-radius: 8px;
+            font-size: 15px;
+            background: white;
+            transition: 0.2s;
+        }
+        .compound-inputs .form-group input:focus {
+            outline: none;
+            border-color: #1e6f9f;
+            box-shadow: 0 0 0 3px rgba(30,111,159,0.15);
+        }
+        .compound-inputs .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        @media (max-width: 480px) {
+            .compound-inputs .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        .btn-compound {
+            background: #1a5a82;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: 0.2s;
+            width: 100%;
+            margin-top: 8px;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn-compound:active {
+            transform: scale(0.98);
+            background: #0e4161;
+        }
+        .btn-compound:hover {
+            background: #0e4161;
+        }
+        .compound-results {
+            background: #f8faff;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .compound-results .result-card {
+            background: white;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid #dde5ef;
+        }
+        .compound-results .result-card:last-child {
+            margin-bottom: 0;
+        }
+        .compound-results .result-card .label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #5d738b;
+        }
+        .compound-results .result-card .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #0b2b4a;
+            margin-top: 4px;
+        }
+        @media (min-width: 640px) {
+            .compound-results .result-card .value {
+                font-size: 28px;
+            }
+        }
+        .compound-results .result-card .sub {
+            font-size: 13px;
+            color: #4a5b6e;
+            margin-top: 2px;
+        }
+        .compound-results .result-card.earnings {
+            border-left: 4px solid #1a5a82;
+        }
+        .compound-results .result-card.total {
+            border-left: 4px solid #2d8f5e;
+        }
+        .compound-results .result-card.interest {
+            border-left: 4px solid #d4a843;
+        }
+        .interest-breakdown {
+            margin-top: 12px;
+            background: white;
+            border-radius: 10px;
+            padding: 16px;
+            border: 1px solid #dde5ef;
+        }
+        .interest-breakdown .label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #5d738b;
+            margin-bottom: 8px;
+        }
+        .interest-breakdown .bar-container {
+            display: flex;
+            height: 24px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #eef3fa;
+        }
+        .interest-breakdown .bar-segment {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: white;
+            transition: width 0.3s ease;
+        }
+        .interest-breakdown .bar-segment.principal {
+            background: #1a5a82;
+        }
+        .interest-breakdown .bar-segment.interest {
+            background: #d4a843;
+        }
+        .interest-breakdown .bar-legend {
+            display: flex;
+            gap: 16px;
+            margin-top: 8px;
+            font-size: 12px;
+            color: #3d5f7f;
+            flex-wrap: wrap;
+        }
+        .interest-breakdown .bar-legend span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .interest-breakdown .bar-legend .dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+        .interest-breakdown .bar-legend .dot.principal {
+            background: #1a5a82;
+        }
+        .interest-breakdown .bar-legend .dot.interest {
+            background: #d4a843;
+        }
+        .currency-symbol {
+            font-weight: 700;
+            color: #0b2b4a;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📈 Treasury Bond Calculator</h1>
+    <div class="subtitle">All Bonds · Jul 2026 – Mar 2027</div>
+
+    <div class="calculator-grid">
+        <!-- LEFT PANEL: Selector & Bond Info -->
+        <div class="panel">
+            <h2><span>📅</span> Select Auction Date</h2>
+            <div class="form-group">
+                <label for="auctionDateSelect">Auction Date (Wednesday)</label>
+                <select id="auctionDateSelect"></select>
+            </div>
+
+            <div id="bondDisplay">
+                <div class="settlement-info" id="settlementDisplay">
+                    <strong>Settlement:</strong> Select a date to view
+                </div>
+                
+                <div class="bond-detail">
+                    <div class="label">Bonds on Offer</div>
+                    <div id="bondListContainer">
+                        <p class="no-bonds-msg">Select an auction date</p>
+                    </div>
+                </div>
+                
+                <div id="availabilityInfo" class="availability">
+                    <strong>📌</strong> Select a date to view available bonds.
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL: Schedule -->
+        <div class="panel">
+            <h2>
+                <span>📋</span> Auction Schedule 
+                <span class="count-badge" id="scheduleCount">0</span>
+            </h2>
+            <div style="font-size:12px;color:#2a4f6e;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:4px;">
+                <span class="tenor-badge">3 YR</span>
+                <span class="tenor-badge">5 YR</span>
+                <span class="tenor-badge">10 YR</span>
+                <span class="tenor-badge">15 YR</span>
+                <span class="tenor-badge">20 YR</span>
+                <span class="tenor-badge">25 YR</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Auction</th>
+                            <th class="tenor-header">3YR</th>
+                            <th class="tenor-header">5YR</th>
+                            <th class="tenor-header">10YR</th>
+                            <th class="tenor-header">15YR</th>
+                            <th class="tenor-header">20YR</th>
+                            <th class="tenor-header">25YR</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleTableBody">
+                        <!-- filled by JS -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="schedule-legend">
+                <span><span class="legend-dot" style="background:#d4e3d4;"></span> Available</span>
+                <span><span class="legend-dot" style="background:#c5e0d9;"></span> New Issue</span>
+                <span><span class="legend-dot" style="background:#f5eed4;"></span> Re-open</span>
+                <span><span class="legend-dot" style="background:#e8ecf0;"></span> No bond</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compound Interest Calculator -->
+    <div class="compound-calculator">
+        <h2>💰 Compound Interest Calculator <span style="font-size:16px;font-weight:400;color:#4a5b6e;">(UGX)</span></h2>
+        <div class="compound-grid">
+            <div class="compound-inputs">
+                <div class="form-group">
+                    <label for="principalInput">Initial Principal (UGX)</label>
+                    <input type="number" id="principalInput" value="10000000" step="100000" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="rateInput">Annual Interest Rate (%)</label>
+                    <input type="number" id="rateInput" value="15.0" step="0.1" min="0" max="100">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="timeValueInput">Time Value</label>
+                        <input type="number" id="timeValueInput" value="5" step="0.5" min="0.5">
+                    </div>
+                    <div class="form-group">
+                        <label for="timeUnitSelect">Time Unit</label>
+                        <select id="timeUnitSelect">
+                            <option value="years">Years</option>
+                            <option value="months" selected>Months</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="compoundFrequencySelect">Compounding Frequency</label>
+                    <select id="compoundFrequencySelect">
+                        <option value="1">Annually</option>
+                        <option value="2">Semi-Annually</option>
+                        <option value="4">Quarterly</option>
+                        <option value="12" selected>Monthly</option>
+                        <option value="52">Weekly</option>
+                        <option value="365">Daily</option>
+                        <option value="continuous">Continuously</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="monthlyContributionInput">Monthly Contribution (UGX)</label>
+                    <input type="number" id="monthlyContributionInput" value="0" step="100000" min="0">
+                </div>
+                <button class="btn-compound" id="calculateCompoundBtn">Calculate Compound Interest</button>
+            </div>
+            <div class="compound-results" id="compoundResults">
+                <div class="result-card total">
+                    <div class="label">Future Value</div>
+                    <div class="value" id="futureValueDisplay">UGX 0</div>
+                    <div class="sub" id="futureValueSub">Total amount after investment period</div>
+                </div>
+                <div class="result-card earnings">
+                    <div class="label">Total Contributions</div>
+                    <div class="value" id="totalContributionsDisplay">UGX 0</div>
+                    <div class="sub" id="totalContributionsSub">Principal + monthly contributions</div>
+                </div>
+                <div class="result-card interest">
+                    <div class="label">Total Interest Earned</div>
+                    <div class="value" id="totalInterestDisplay">UGX 0</div>
+                    <div class="sub" id="totalInterestSub">Amount earned through compounding</div>
+                </div>
+                <div class="interest-breakdown">
+                    <div class="label">Breakdown</div>
+                    <div class="bar-container">
+                        <div class="bar-segment principal" id="principalBar" style="width:0%;">0%</div>
+                        <div class="bar-segment interest" id="interestBar" style="width:0%;">0%</div>
+                    </div>
+                    <div class="bar-legend">
+                        <span><span class="dot principal"></span> Principal: <strong id="principalPercent">0%</strong></span>
+                        <span><span class="dot interest"></span> Interest: <strong id="interestPercent">0%</strong></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-note">
+        * Bond YTM and Price are simulated for illustration. Actual pricing depends on market yields, coupon, and settlement conventions.
+        <br>** Compound interest calculations are for educational purposes only.
+    </div>
+</div>
+
+<script>
+    // -------------------- DATA (Includes 3YR and all bonds) --------------------
+    const rawData = [
+        { auction: "1-Jul-26", settle: "2-Jul-26", bonds: { "2YR": "UG0000001376 15.25% 16-NOV-2028", "5YR": "UG12J2005328 15.00% 20-MAY-2032", "15YR": "UG12K2306393 15.800% 23-JUN-2039" } },
+        { auction: "8-Jul-26", settle: "9-Jul-26", bonds: {} },
+        { auction: "15-Jul-26", settle: "16-Jul-26", bonds: { "3YR": "UG12G0607287 15.550% 06-JUL-2028", "10YR": "UG12K1405378 16.00% 14-MAY-2037", "20YR": "UG12L1806433 15.000% 18-JUN-2043" } },
+        { auction: "22-Jul-26", settle: "-", bonds: {} },
+        { auction: "29-Jul-26", settle: "30-Jul-26", bonds: { "2YR": "UG0000001376 15.25% 16-NOV-2028", "5YR": "UG12J2005328 15.00% 20-MAY-2032", "15YR": "UG12K2306393 15.800% 23-JUN-2039", "25YR": "UG12M0707507 16.000% 07JUL2050" } },
+        { auction: "5-Aug-26", settle: "6-Aug-26", bonds: {} },
+        { auction: "12-Aug-26", settle: "13-Aug-26", bonds: { "3YR": "UG12G0607287 15.550% 06-JUL-2028", "10YR": "UG12K1405378 16.00% 14-MAY-2037", "20YR": "UG12L1806433 15.000% 18-JUN-2043" } },
+        { auction: "19-Aug-26", settle: "-", bonds: {} },
+        { auction: "26-Aug-26", settle: "27-Aug-26", bonds: { "2YR": "UG0000001376 15.25% 16-NOV-2028", "5YR": "UG12J2005328 15.00% 20-MAY-2032", "15YR": "UG12K2306393 15.800% 23-JUN-2039", "20YR": "New Bond" } },
+        { auction: "2-Sep-26", settle: "3-Sep-26", bonds: {} },
+        { auction: "9-Sep-26", settle: "10-Sep-26", bonds: { "3YR": "Re-open New Bond", "10YR": "UG12K1405378 16.00% 14-MAY-2037" } },
+        { auction: "16-Sep-26", settle: "17-Sep-26", bonds: { "15YR": "New Bond" } },
+        { auction: "23-Sep-26", settle: "24-Sep-26", bonds: { "2YR": "UG0000001376 15.25% 16-NOV-2028", "5YR": "UG12J2005328 15.00% 20-MAY-2032", "15YR": "UG12K2306393 15.800% 23-JUN-2039", "25YR": "UG12M0707507 16.000% 07JUL2050" } },
+        { auction: "30-Sep-26", settle: "1-Oct-26", bonds: {} },
+        { auction: "7-Oct-26", settle: "9-Oct-26", bonds: { "3YR": "Re-open New Bond", "10YR": "UG12K1405378 16.00% 14-MAY-2037", "20YR": "Re-open New Bond" } },
+        { auction: "14-Oct-26", settle: "-", bonds: {} },
+        { auction: "21-Oct-26", settle: "22-Oct-26", bonds: {} },
+        { auction: "28-Oct-26", settle: "29-Oct-26", bonds: { "2YR": "UG0000001376 15.25% 16-NOV-2028", "5YR": "UG12J2005328 15.00% 20-MAY-2032", "15YR": "UG12K2306393 15.800% 23-JUN-2039", "25YR": "UG12M0707507 16.000% 07JUL2050" } },
+        { auction: "4-Nov-26", settle: "5-Nov-26", bonds: {} },
+        { auction: "11-Nov-26", settle: "-", bonds: { "15YR": "Re-open New Bond" } },
+        { auction: "18-Nov-26", settle: "19-Nov-26", bonds: { "10YR": "UG12K1405378 16.00% 14-MAY-2037", "20YR": "Re-open New Bond" } },
+        { auction: "25-Nov-26", settle: "26-Nov-26", bonds: { "3YR": "Re-open New Bond" } },
+        { auction: "2-Dec-26", settle: "3-Dec-26", bonds: {} },
+        { auction: "9-Dec-26", settle: "-", bonds: {} },
+        { auction: "16-Dec-26", settle: "17-Dec-26", bonds: {} },
+        { auction: "23-Dec-26", settle: "-", bonds: {} },
+        { auction: "30-Dec-26", settle: "-", bonds: {} },
+        { auction: "6-Jan-27", settle: "7-Jan-27", bonds: {} },
+        { auction: "13-Jan-27", settle: "14-Jan-27", bonds: { "2YR": "UG0000001376 15.25% 16-NOV-2028", "5YR": "UG12J2005328 15.00% 20-MAY-2032", "10YR": "UG12K1405378 16.00% 14-MAY-2037", "25YR": "UG12M0707507 16.000% 07JUL2050" } },
+        { auction: "20-Jan-27", settle: "21-Jan-27", bonds: { "15YR": "Re-open New Bond" } },
+        { auction: "27-Jan-27", settle: "28-Jan-27", bonds: {} },
+        { auction: "3-Feb-27", settle: "4-Feb-27", bonds: { "3YR": "Re-open New Bond" } },
+        { auction: "10-Feb-27", settle: "11-Feb-27", bonds: {} },
+        { auction: "17-Feb-27", settle: "18-Feb-27", bonds: { "10YR": "UG12K1405378 16.00% 14-MAY-2037", "20YR": "Re-open New Bond" } },
+        { auction: "24-Feb-27", settle: "25-Feb-27", bonds: { "2YR": "UG0000001376 15.25% 16-NOV-2028", "5YR": "UG12J2005328 15.00% 20-MAY-2032" } },
+        { auction: "3-Mar-27", settle: "-", bonds: {} },
+        { auction: "10-Mar-27", settle: "11-Mar-27", bonds: { "3YR": "Re-open New Bond", "10YR": "UG12K1405378 16.00% 14-MAY-2037", "20YR": "Re-open New Bond" } },
+        { auction: "17-Mar-27", settle: "18-Mar-27", bonds: {} }
+    ];
+
+    // All bond tenors including 3YR
+    const TENORS = ['3YR', '5YR', '10YR', '15YR', '20YR', '25YR'];
+    const TENOR_LABELS = {
+        '3YR': '3 YR',
+        '5YR': '5 YR',
+        '10YR': '10 YR',
+        '15YR': '15 YR',
+        '20YR': '20 YR',
+        '25YR': '25 YR'
+    };
+    const TENOR_COLORS = {
+        '3YR': '#e8d5b7',
+        '5YR': '#b7d4e8',
+        '10YR': '#b7e8d4',
+        '15YR': '#d4b7e8',
+        '20YR': '#e8b7d4',
+        '25YR': '#b7d4e8'
+    };
+
+    // Filter data to only include rows with bonds
+    const filteredData = rawData.filter(row => {
+        for (let t of TENORS) {
+            if (row.bonds[t]) return true;
+        }
+        return false;
+    });
+
+    // -------------------- POPULATE SELECT (only dates with bonds) --------------------
+    const select = document.getElementById('auctionDateSelect');
+    filteredData.forEach((row, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        const settleDisplay = row.settle && row.settle !== '-' ? ' → ' + row.settle : '';
+        opt.textContent = row.auction + settleDisplay;
+        select.appendChild(opt);
+    });
+
+    if (filteredData.length === 0) {
+        document.querySelector('.container').innerHTML = '<h1>No bond data available</h1>';
+    }
+
+    // Update count badge
+    document.getElementById('scheduleCount').textContent = filteredData.length;
+
+    // -------------------- DISPLAY BOND INFO (ALL BONDS) --------------------
+    const bondListContainer = document.getElementById('bondListContainer');
+    const availabilityInfo = document.getElementById('availabilityInfo');
+    const settlementDisplay = document.getElementById('settlementDisplay');
+
+    function calculateYield(bondString, tenor) {
+        // Skip if it's a New or Re-open bond
+        if (bondString === 'New Bond' || bondString === 'Re-open New Bond') {
+            return { ytm: 'N/A', price: 'N/A', note: 'New/Re-open bond' };
+        }
+        
+        const parts = bondString.split(' ');
+        let couponRate = 0;
+        if (parts.length >= 2) {
+            const cStr = parts[1].replace('%', '');
+            couponRate = parseFloat(cStr);
+        }
+        
+        let tenorYears = 0;
+        if (tenor === '3YR') tenorYears = 3;
+        else if (tenor === '5YR') tenorYears = 5;
+        else if (tenor === '10YR') tenorYears = 10;
+        else if (tenor === '15YR') tenorYears = 15;
+        else if (tenor === '20YR') tenorYears = 20;
+        else if (tenor === '25YR') tenorYears = 25;
+        else tenorYears = 10;
+
+        const baseYield = 14.5;
+        const spread = (tenorYears - 5) * 0.15;
+        let ytm = baseYield + spread + (Math.random() * 0.6 - 0.3);
+        ytm = Math.round(ytm * 100) / 100;
+
+        let price = 100;
+        if (ytm > 0) {
+            const diff = couponRate - ytm;
+            price = 100 + (diff * tenorYears * 0.8);
+            price = Math.min(Math.max(price, 70), 130);
+        }
+        price = Math.round(price * 100) / 100;
+
+        return { ytm: ytm.toFixed(2) + '%', price: price.toFixed(2), note: '' };
+    }
+
+    function renderBonds(filteredIndex) {
+        const row = filteredData[filteredIndex];
+        if (!row) return;
+        
+        // Show settlement info
+        const settleText = row.settle && row.settle !== '-' ? row.settle : 'No settlement date';
+        settlementDisplay.innerHTML = '<strong>Settlement:</strong> ' + settleText + ' (Thursday)';
+        
+        // Build list of all bonds
+        let bondHtml = '';
+        let bondCount = 0;
+        
+        for (let t of TENORS) {
+            const val = row.bonds[t];
+            if (val) {
+                bondCount++;
+                let displayText = val;
+                let badge = '';
+                let isNewOrReopen = false;
+                
+                if (val === 'New Bond') {
+                    badge = ' <span class="badge-new">New</span>';
+                    displayText = 'New Bond';
+                    isNewOrReopen = true;
+                } else if (val === 'Re-open New Bond') {
+                    badge = ' <span class="badge-reopen">Re-open</span>';
+                    displayText = 'Re-open New Bond';
+                    isNewOrReopen = true;
+                }
+                
+                const bondId = 'bond-' + filteredIndex + '-' + t;
+                
+                bondHtml += `
+                    <div class="bond-item" id="${bondId}">
+                        <div class="bond-header">
+                            <div>
+                                <span class="tenor-tag" style="background:${TENOR_COLORS[t] || '#d0e2f2'};">${TENOR_LABELS[t]}</span>
+                                <span class="bond-name">${displayText}${badge}</span>
+                            </div>
+                        </div>
+                        <div class="bond-meta">
+                            ${isNewOrReopen ? '⚠️ Yield calculation not available for new/re-open issues' : 'Click "Calculate" to estimate yield & price'}
+                        </div>
+                        <div class="bond-actions">
+                            <button class="btn-calc" data-tenor="${t}" data-bond="${val}" data-container="${bondId}">
+                                🧮 Calculate
+                            </button>
+                        </div>
+                        <div class="bond-result" id="result-${bondId}">
+                            <div class="result-row">
+                                <span class="label">Yield to Maturity:</span>
+                                <span class="value" id="ytm-${bondId}">—</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="label">Approx. Price (per 100):</span>
+                                <span class="value" id="price-${bondId}">—</span>
+                            </div>
+                            <div class="result-row" style="font-size:11px;color:#6a7a8e;margin-top:2px;">
+                                <span id="note-${bondId}"></span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        
+        if (bondCount > 0) {
+            bondListContainer.innerHTML = bondHtml;
+            availabilityInfo.innerHTML = '<strong>📌</strong> ' + bondCount + ' bond(s) available on ' + row.auction + '.';
+            
+            // Add event listeners to all calculate buttons
+            document.querySelectorAll('.btn-calc').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const tenor = this.dataset.tenor;
+                    const bond = this.dataset.bond;
+                    const containerId = this.dataset.container;
+                    
+                    const result = calculateYield(bond, tenor);
+                    
+                    const resultDiv = document.getElementById('result-' + containerId);
+                    const ytmSpan = document.getElementById('ytm-' + containerId);
+                    const priceSpan = document.getElementById('price-' + containerId);
+                    const noteSpan = document.getElementById('note-' + containerId);
+                    
+                    if (result.note) {
+                        ytmSpan.textContent = result.ytm;
+                        priceSpan.textContent = result.price;
+                        noteSpan.textContent = result.note;
+                    } else {
+                        ytmSpan.textContent = result.ytm;
+                        priceSpan.textContent = result.price;
+                        noteSpan.textContent = '';
+                    }
+                    
+                    resultDiv.classList.add('show');
+                });
+            });
+        } else {
+            bondListContainer.innerHTML = '<p class="no-bonds-msg">No bonds available on this date</p>';
+            availabilityInfo.innerHTML = '⚠️ No treasury bonds scheduled for this auction date.';
+        }
+    }
+
+    // -------------------- POPULATE SCHEDULE TABLE (ONLY ROWS WITH BONDS) --------------------
+    const tbody = document.getElementById('scheduleTableBody');
+    function renderSchedule() {
+        tbody.innerHTML = '';
+        filteredData.forEach((row, idx) => {
+            const tr = document.createElement('tr');
+            tr.dataset.filteredIndex = idx;
+            
+            // Find original index for highlighting
+            const originalIdx = rawData.indexOf(row);
+            tr.dataset.originalIndex = originalIdx;
+
+            const tdAuction = document.createElement('td');
+            tdAuction.className = 'auction-date-col';
+            tdAuction.textContent = row.auction;
+            tr.appendChild(tdAuction);
+
+            TENORS.forEach(t => {
+                const td = document.createElement('td');
+                const val = row.bonds[t] || '';
+                if (val) {
+                    if (val === 'New Bond') {
+                        td.innerHTML = '<span class="badge-new">New</span>';
+                    } else if (val === 'Re-open New Bond') {
+                        td.innerHTML = '<span class="badge-reopen">Re-open</span>';
+                    } else {
+                        const shortCode = val.split(' ')[0] || val;
+                        td.innerHTML = '<span class="bond-cell">' + shortCode + '</span>';
+                    }
+                } else {
+                    td.textContent = '—';
+                    td.style.color = '#b0b8c4';
+                }
+                tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+        });
+    }
+    renderSchedule();
+
+    // -------------------- INITIAL DISPLAY & HIGHLIGHT --------------------
+    if (filteredData.length > 0) {
+        select.selectedIndex = 0;
+        renderBonds(0);
+    }
+
+    function highlightRow(filteredIndex) {
+        const rows = tbody.querySelectorAll('tr');
+        rows.forEach((r, i) => {
+            const idx = parseInt(r.dataset.filteredIndex);
+            r.classList.toggle('highlight-row', idx === filteredIndex);
+        });
+    }
+
+    if (filteredData.length > 0) {
+        highlightRow(0);
+    }
+
+    select.addEventListener('change', function() {
+        const filteredIdx = parseInt(this.value);
+        const row = filteredData[filteredIdx];
+        if (row) {
+            renderBonds(filteredIdx);
+            highlightRow(filteredIdx);
+        }
+    });
+
+    setTimeout(() => {
+        if (filteredData.length > 0) {
+            highlightRow(0);
+        }
+    }, 50);
+
+    // -------------------- COMPOUND INTEREST CALCULATOR --------------------
+    document.getElementById('calculateCompoundBtn').addEventListener('click', function() {
+        const principal = parseFloat(document.getElementById('principalInput').value) || 0;
+        const annualRate = parseFloat(document.getElementById('rateInput').value) || 0;
+        const timeValue = parseFloat(document.getElementById('timeValueInput').value) || 0;
+        const timeUnit = document.getElementById('timeUnitSelect').value;
+        const frequency = document.getElementById('compoundFrequencySelect').value;
+        const monthlyContribution = parseFloat(document.getElementById('monthlyContributionInput').value) || 0;
+
+        // Convert time to years
+        let timeInYears = timeUnit === 'months' ? timeValue / 12 : timeValue;
+
+        if (timeInYears <= 0 || annualRate < 0 || principal < 0) {
+            document.getElementById('futureValueDisplay').textContent = 'UGX 0';
+            document.getElementById('totalContributionsDisplay').textContent = 'UGX 0';
+            document.getElementById('totalInterestDisplay').textContent = 'UGX 0';
+            document.getElementById('principalBar').style.width = '0%';
+            document.getElementById('interestBar').style.width = '0%';
+            document.getElementById('principalPercent').textContent = '0%';
+            document.getElementById('interestPercent').textContent = '0%';
+            return;
+        }
+
+        const rateDecimal = annualRate / 100;
+        let totalContributions = principal;
+
+        // Calculate future value with monthly contributions
+        let futureValue = principal;
+        let totalMonths = timeInYears * 12;
+        let totalContributionsAmount = principal;
+
+        if (frequency === 'continuous') {
+            // Continuous compounding with monthly contributions
+            // Using approximation with monthly contributions
+            for (let i = 1; i <= totalMonths; i++) {
+                // Add contribution at beginning of month
+                futureValue += monthlyContribution;
+                totalContributionsAmount += monthlyContribution;
+                // Apply continuous growth for the month
+                futureValue *= Math.exp(rateDecimal / 12);
+            }
+        } else {
+            const periodsPerYear = parseInt(frequency);
+            const totalPeriods = timeInYears * periodsPerYear;
+            const ratePerPeriod = rateDecimal / periodsPerYear;
+
+            // Handle monthly contributions
+            if (monthlyContribution > 0) {
+                // Calculate using monthly contributions
+                let months = Math.floor(timeInYears * 12);
+                for (let i = 1; i <= months; i++) {
+                    // Add monthly contribution at beginning of month
+                    futureValue += monthlyContribution;
+                    totalContributionsAmount += monthlyContribution;
+                    // Apply compounding for the remaining time
+                    const remainingMonths = months - i;
+                    const remainingYears = remainingMonths / 12;
+                    const remainingPeriods = remainingYears * periodsPerYear;
+                    // This is a simplification - for each contribution, compound it to the end
+                }
+                // Recalculate properly using formula with monthly contributions
+                // FV = P * (1 + r/n)^(nt) + PMT * [((1 + r/n)^(nt) - 1) / (r/n)]
+                // For monthly contributions, we use n=12 for the contribution part
+                const n = periodsPerYear;
+                const t = timeInYears;
+                const r = rateDecimal;
+                
+                // Future value of principal
+                const fvPrincipal = principal * Math.pow(1 + r/n, n * t);
+                
+                // Future value of monthly contributions
+                // PMT * [((1 + r/12)^(12*t) - 1) / (r/12)]
+                let fvContributions = 0;
+                if (monthlyContribution > 0 && r > 0) {
+                    const monthlyRate = r / 12;
+                    fvContributions = monthlyContribution * (Math.pow(1 + monthlyRate, 12 * t) - 1) / monthlyRate;
+                } else if (monthlyContribution > 0 && r === 0) {
+                    fvContributions = monthlyContribution * 12 * t;
+                }
+                
+                futureValue = fvPrincipal + fvContributions;
+                totalContributionsAmount = principal + (monthlyContribution * 12 * t);
+            } else {
+                // Simple compound interest without monthly contributions
+                futureValue = principal * Math.pow(1 + ratePerPeriod, totalPeriods);
+                totalContributionsAmount = principal;
+            }
+        }
+
+        const totalInterest = futureValue - totalContributionsAmount;
+
+        // Format currency with UGX
+        const formatCurrency = (value) => {
+            return 'UGX ' + Math.round(value).toLocaleString();
+        };
+
+        document.getElementById('futureValueDisplay').textContent = formatCurrency(futureValue);
+        document.getElementById('futureValueSub').textContent = 
+            `After ${timeValue} ${timeUnit} at ${annualRate}% annual interest`;
+
+        document.getElementById('totalContributionsDisplay').textContent = formatCurrency(totalContributionsAmount);
+        document.getElementById('totalContributionsSub').textContent = 
+            `Initial principal + monthly contributions`;
+
+        document.getElementById('totalInterestDisplay').textContent = formatCurrency(totalInterest);
+        document.getElementById('totalInterestSub').textContent = 
+            `${((totalInterest / totalContributionsAmount) * 100).toFixed(1)}% return on contributions`;
+
+        // Update breakdown bar
+        const total = futureValue;
+        const principalPercent = (totalContributionsAmount / total) * 100;
+        const interestPercent = (totalInterest / total) * 100;
+
+        document.getElementById('principalBar').style.width = principalPercent + '%';
+        document.getElementById('principalBar').textContent = principalPercent > 8 ? Math.round(principalPercent) + '%' : '';
+        document.getElementById('interestBar').style.width = interestPercent + '%';
+        document.getElementById('interestBar').textContent = interestPercent > 8 ? Math.round(interestPercent) + '%' : '';
+        document.getElementById('principalPercent').textContent = principalPercent.toFixed(1) + '%';
+        document.getElementById('interestPercent').textContent = interestPercent.toFixed(1) + '%';
+    });
+
+    // Auto-calculate on page load
+    window.addEventListener('load', function() {
+        setTimeout(() => {
+            document.getElementById('calculateCompoundBtn').click();
+        }, 100);
+    });
+
+    // Recalculate when inputs change
+    document.querySelectorAll('#principalInput, #rateInput, #timeValueInput, #timeUnitSelect, #compoundFrequencySelect, #monthlyContributionInput').forEach(input => {
+        input.addEventListener('change', function() {
+            document.getElementById('calculateCompoundBtn').click();
+        });
+        input.addEventListener('input', function() {
+            document.getElementById('calculateCompoundBtn').click();
+        });
+    });
+</script>
+</body>
+</html>
