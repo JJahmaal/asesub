@@ -108,7 +108,7 @@
         }
         .form-group label {
             display: block;
-            font-weight: 500;
+            font-weight: 600;
             font-size: 13px;
             color: #2d4059;
             margin-bottom: 4px;
@@ -126,6 +126,7 @@
             border: 1px solid #ccd7e6;
             border-radius: 8px;
             font-size: 15px;
+            font-weight: 600;
             background: white;
             transition: 0.2s;
             -webkit-appearance: none;
@@ -569,7 +570,8 @@
             padding: 10px 12px;
             border: 1px solid #ccd7e6;
             border-radius: 8px;
-            font-size: 15px;
+            font-size: 16px;
+            font-weight: 600;
             background: white;
             transition: 0.2s;
         }
@@ -721,26 +723,6 @@
         .interest-breakdown .bar-legend .dot.interest {
             background: #d4a843;
         }
-        .currency-symbol {
-            font-weight: 700;
-            color: #0b2b4a;
-        }
-        .currency-input {
-            position: relative;
-        }
-        .currency-input input {
-            padding-left: 60px;
-        }
-        .currency-prefix {
-            position: absolute;
-            left: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            font-weight: 600;
-            color: #1a3b5a;
-            font-size: 14px;
-            pointer-events: none;
-        }
     </style>
 </head>
 <body>
@@ -823,23 +805,20 @@
             <div class="compound-inputs">
                 <div class="form-group">
                     <label for="principalInput">Initial Principal (UGX)</label>
-                    <div class="currency-input">
-                        <span class="currency-prefix">UGX</span>
-                        <input type="number" id="principalInput" value="1000000" step="100000" min="0">
-                    </div>
+                    <input type="text" id="principalInput" value="1,000,000" style="font-weight:600; font-size:16px;">
                 </div>
                 <div class="form-group">
                     <label for="rateInput">Annual Interest Rate (%)</label>
-                    <input type="number" id="rateInput" value="11.0" step="0.1" min="0" max="100">
+                    <input type="number" id="rateInput" value="11.0" step="0.1" min="0" max="100" style="font-weight:600; font-size:16px;">
                 </div>
                 <div class="form-row">
                     <div class="form-group">
                         <label for="timeValueInput">Time Value</label>
-                        <input type="number" id="timeValueInput" value="5" step="0.5" min="0.5">
+                        <input type="number" id="timeValueInput" value="5" step="0.5" min="0.5" style="font-weight:600; font-size:16px;">
                     </div>
                     <div class="form-group">
                         <label for="timeUnitSelect">Time Unit</label>
-                        <select id="timeUnitSelect">
+                        <select id="timeUnitSelect" style="font-weight:600; font-size:16px;">
                             <option value="years">Years</option>
                             <option value="months" selected>Months</option>
                         </select>
@@ -847,7 +826,7 @@
                 </div>
                 <div class="form-group">
                     <label for="compoundFrequencySelect">Compounding Frequency</label>
-                    <select id="compoundFrequencySelect">
+                    <select id="compoundFrequencySelect" style="font-weight:600; font-size:16px;">
                         <option value="1">Annually</option>
                         <option value="2">Semi-Annually</option>
                         <option value="4">Quarterly</option>
@@ -859,10 +838,7 @@
                 </div>
                 <div class="form-group">
                     <label for="monthlyContributionInput">Monthly Contribution (UGX)</label>
-                    <div class="currency-input">
-                        <span class="currency-prefix">UGX</span>
-                        <input type="number" id="monthlyContributionInput" value="0" step="100000" min="0">
-                    </div>
+                    <input type="text" id="monthlyContributionInput" value="0" style="font-weight:600; font-size:16px;">
                 </div>
                 <button class="btn-compound" id="calculateCompoundBtn">Calculate Compound Interest</button>
             </div>
@@ -1210,13 +1186,83 @@
     }, 50);
 
     // -------------------- COMPOUND INTEREST CALCULATOR --------------------
+    // Format number with commas
+    function formatNumberWithCommas(num) {
+        if (num === '' || num === null || num === undefined) return '';
+        // Remove any existing commas and non-numeric characters except decimal
+        const cleanNum = String(num).replace(/[^0-9.]/g, '');
+        if (cleanNum === '') return '';
+        const parts = cleanNum.split('.');
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return parts.join('.');
+    }
+
+    // Parse number from formatted string
+    function parseFormattedNumber(str) {
+        if (str === '' || str === null || str === undefined) return 0;
+        return parseFloat(String(str).replace(/,/g, '')) || 0;
+    }
+
+    // Input formatting for currency fields
+    function formatCurrencyInput(input) {
+        // Store cursor position
+        const start = input.selectionStart;
+        const end = input.selectionEnd;
+        const length = input.value.length;
+        
+        // Get raw number value
+        const rawValue = parseFormattedNumber(input.value);
+        const formatted = rawValue === 0 ? '' : formatNumberWithCommas(rawValue);
+        
+        // Only update if value changed
+        if (input.value !== formatted) {
+            input.value = formatted;
+            // Restore cursor position
+            const newLength = input.value.length;
+            const diff = newLength - length;
+            input.setSelectionRange(start + diff, end + diff);
+        }
+    }
+
+    // Set up currency input fields
+    const principalInput = document.getElementById('principalInput');
+    const monthlyInput = document.getElementById('monthlyContributionInput');
+
+    // Format on input event (as user types)
+    principalInput.addEventListener('input', function(e) {
+        formatCurrencyInput(this);
+    });
+
+    monthlyInput.addEventListener('input', function(e) {
+        formatCurrencyInput(this);
+    });
+
+    // Format on blur (final cleanup)
+    principalInput.addEventListener('blur', function() {
+        const rawValue = parseFormattedNumber(this.value);
+        if (rawValue === 0) {
+            this.value = '0';
+        } else {
+            this.value = formatNumberWithCommas(rawValue);
+        }
+    });
+
+    monthlyInput.addEventListener('blur', function() {
+        const rawValue = parseFormattedNumber(this.value);
+        if (rawValue === 0) {
+            this.value = '0';
+        } else {
+            this.value = formatNumberWithCommas(rawValue);
+        }
+    });
+
     document.getElementById('calculateCompoundBtn').addEventListener('click', function() {
-        const principal = parseFloat(document.getElementById('principalInput').value) || 0;
+        const principal = parseFormattedNumber(document.getElementById('principalInput').value) || 0;
         const annualRate = parseFloat(document.getElementById('rateInput').value) || 0;
         const timeValue = parseFloat(document.getElementById('timeValueInput').value) || 0;
         const timeUnit = document.getElementById('timeUnitSelect').value;
         const frequency = document.getElementById('compoundFrequencySelect').value;
-        const monthlyContribution = parseFloat(document.getElementById('monthlyContributionInput').value) || 0;
+        const monthlyContribution = parseFormattedNumber(document.getElementById('monthlyContributionInput').value) || 0;
 
         // Convert time to years
         let timeInYears = timeUnit === 'months' ? timeValue / 12 : timeValue;
@@ -1343,8 +1389,27 @@
             document.getElementById('calculateCompoundBtn').click();
         });
         input.addEventListener('input', function() {
-            document.getElementById('calculateCompoundBtn').click();
+            // For currency inputs, the formatting is handled separately
+            if (this.id !== 'principalInput' && this.id !== 'monthlyContributionInput') {
+                document.getElementById('calculateCompoundBtn').click();
+            }
         });
+    });
+
+    // Special handler for currency inputs to trigger calculation after formatting
+    principalInput.addEventListener('input', function() {
+        // Debounce the calculation
+        clearTimeout(this._timer);
+        this._timer = setTimeout(() => {
+            document.getElementById('calculateCompoundBtn').click();
+        }, 300);
+    });
+
+    monthlyInput.addEventListener('input', function() {
+        clearTimeout(this._timer);
+        this._timer = setTimeout(() => {
+            document.getElementById('calculateCompoundBtn').click();
+        }, 300);
     });
 </script>
 </body>
