@@ -725,6 +725,22 @@
             font-weight: 700;
             color: #0b2b4a;
         }
+        .currency-input {
+            position: relative;
+        }
+        .currency-input input {
+            padding-left: 60px;
+        }
+        .currency-prefix {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-weight: 600;
+            color: #1a3b5a;
+            font-size: 14px;
+            pointer-events: none;
+        }
     </style>
 </head>
 <body>
@@ -807,11 +823,14 @@
             <div class="compound-inputs">
                 <div class="form-group">
                     <label for="principalInput">Initial Principal (UGX)</label>
-                    <input type="number" id="principalInput" value="10000000" step="100000" min="0">
+                    <div class="currency-input">
+                        <span class="currency-prefix">UGX</span>
+                        <input type="number" id="principalInput" value="1000000" step="100000" min="0">
+                    </div>
                 </div>
                 <div class="form-group">
                     <label for="rateInput">Annual Interest Rate (%)</label>
-                    <input type="number" id="rateInput" value="15.0" step="0.1" min="0" max="100">
+                    <input type="number" id="rateInput" value="11.0" step="0.1" min="0" max="100">
                 </div>
                 <div class="form-row">
                     <div class="form-group">
@@ -840,7 +859,10 @@
                 </div>
                 <div class="form-group">
                     <label for="monthlyContributionInput">Monthly Contribution (UGX)</label>
-                    <input type="number" id="monthlyContributionInput" value="0" step="100000" min="0">
+                    <div class="currency-input">
+                        <span class="currency-prefix">UGX</span>
+                        <input type="number" id="monthlyContributionInput" value="0" step="100000" min="0">
+                    </div>
                 </div>
                 <button class="btn-compound" id="calculateCompoundBtn">Calculate Compound Interest</button>
             </div>
@@ -1278,7 +1300,7 @@
 
         const totalInterest = futureValue - totalContributionsAmount;
 
-        // Format currency with UGX
+        // Format currency with UGX and commas
         const formatCurrency = (value) => {
             return 'UGX ' + Math.round(value).toLocaleString();
         };
